@@ -29,6 +29,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdarg.h>
 #include <string.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -44,10 +45,13 @@
 #include <sys/poll.h>
 #include <linux/capability.h>
 #include <sys/prctl.h>
-#include <private/android_filesystem_config.h>
+
 
 #ifdef ANDROID_CHANGES
 #include <android/log.h>
+#include <private/android_filesystem_config.h>
+#else
+#define AID_SYSTEM 1000
 #endif
 
 #ifndef min
@@ -313,12 +317,6 @@ int main(int argc, char **argv)
 	int ret;
 	int exitval = 0;
 
-	/*Hold minimal permissions, just enough to get IOCTL working*/
-	if(0 != qrng_update_cap()){
-		log_print(ERROR, "qrngd permission reset failed, exiting\n");
-		exitval = 1;
-		goto exit;
-	}
 
 	/* set default parameters */
 	user_ops.run_as_daemon = TRUE;
@@ -356,6 +354,12 @@ int main(int argc, char **argv)
 	rand = malloc(sizeof(struct rand_pool_info) + MAX_ENT_POOL_WRITES);
 	if (!rand) {
 		fprintf(stderr, "Can't allocate memory\n");
+		exitval = 1;
+		goto exit;
+	}
+
+	if(0 != qrng_update_cap()){
+		log_print(ERROR, "qrngd permission reset failed, exiting\n");
 		exitval = 1;
 		goto exit;
 	}
