@@ -16,6 +16,7 @@ AM_CPPFLAGS = -D__packed__= \
         -DFEATURE_LE_DIAG
 
 bin_PROGRAMS = qrngd
+bin_PROGRAMS += qrngtest
 pkgconfigdir = $(libdir)/pkgconfig
 qrngd_SOURCES = qrngd.c
 qrngtest_SOURCES = qrngtest.c
